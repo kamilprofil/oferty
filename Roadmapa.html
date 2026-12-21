@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portal turystyczny (Podhale) – mapa funkcjonalności</title>
+<style>
+  :root{
+    --bg:#f6f7f5; --card:#fff; --ink:#1d2421; --mute:#6a746f; --line:#b9c2bd;
+    --r1:#1f6f54; --r1bg:#e5f3ed;
+    --r2:#b86e00; --r2bg:#fdf1de;
+    --r3:#4b5fa8; --r3bg:#e9ecf8;
+    --d:#1f6f54; --u:#7a3fa0; --p:#6b7280;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  .top{max-width:1400px;margin:0 auto;padding:24px 24px 8px;display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;justify-content:space-between}
+  h1{margin:0;font-size:22px}
+  .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12.5px;color:var(--mute);align-items:center}
+  button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;cursor:pointer}
+  button:hover{background:#f0f2f1}
+  .tag{display:inline-block;font-size:10px;font-weight:700;border-radius:3px;padding:0 5px;color:#fff;vertical-align:1px}
+  .tag.d{background:var(--d)} .tag.u{background:var(--u)} .tag.p{background:var(--p)}
+  .count{font-weight:600;color:var(--ink)}
+
+  .map{padding:8px 24px 48px;overflow-x:auto}
+  .tree{min-width:max-content;margin:0 auto;display:flex;flex-direction:column;align-items:center}
+
+  .root{background:#1d2421;color:#fff;border-radius:999px;padding:10px 26px;font-weight:700;font-size:16px}
+  .trunk{width:2px;height:22px;background:var(--line)}
+
+  .release{display:flex;flex-direction:column;align-items:center;width:100%}
+  .rhead{border-radius:10px;padding:9px 18px;text-align:center;font-weight:700;border:2px solid}
+  .rhead small{display:block;font-weight:500;font-size:12px;opacity:.85}
+  .r1 .rhead{background:var(--r1bg);color:var(--r1);border-color:var(--r1)}
+  .r2 .rhead{background:var(--r2bg);color:var(--r2);border-color:var(--r2)}
+  .r3 .rhead{background:var(--r3bg);color:var(--r3);border-color:var(--r3)}
+
+  .epics{display:flex;justify-content:center;gap:0;margin-top:22px;position:relative}
+  .epic{position:relative;padding:22px 8px 0;width:262px;display:flex;flex-direction:column;align-items:stretch}
+  /* connectors */
+  .epics::before{content:"";position:absolute;top:-22px;left:50%;height:22px;border-left:2px solid var(--line);transform:translateX(-1px)}
+  .epic::before{content:"";position:absolute;top:0;left:0;right:0;border-top:2px solid var(--line)}
+  .epic:first-child::before{left:50%}
+  .epic:last-child::before{right:50%}
+  .epic:only-child::before{display:none}
+  .epic::after{content:"";position:absolute;top:0;left:50%;height:22px;border-left:2px solid var(--line);transform:translateX(-1px)}
+
+  .ehead{background:var(--card);border:1px solid var(--line);border-top:4px solid;border-radius:8px;padding:8px 10px;font-weight:700;font-size:13.5px}
+  .ehead .id{color:var(--mute);font-weight:600;font-size:11px;display:block}
+  .r1 .ehead{border-top-color:var(--r1)} .r2 .ehead{border-top-color:var(--r2)} .r3 .ehead{border-top-color:var(--r3)}
+
+  .feats{list-style:none;margin:0;padding:8px 0 0 14px;position:relative}
+  .feats::before{content:"";position:absolute;left:6px;top:0;bottom:14px;width:2px;background:var(--line)}
+  .feat{position:relative;margin:0 0 7px;background:var(--card);border:1px solid #dfe4e1;border-radius:7px;padding:6px 8px}
+  .feat::before{content:"";position:absolute;left:-8px;top:15px;width:8px;height:2px;background:var(--line)}
+  .ft{display:flex;gap:6px;align-items:baseline;justify-content:space-between}
+  .fid{color:var(--mute);font-size:10.5px;white-space:nowrap}
+  .fname{font-size:13px;flex:1}
+  .slot{margin-top:5px;font-size:11.5px}
+  .slot a{color:var(--r1);font-weight:600;text-decoration:none}
+  .slot a:hover{text-decoration:underline}
+  .slot .add{color:var(--mute);border:1px dashed #c4ccc8;border-radius:4px;padding:0 6px;cursor:pointer;background:none}
+  .slot .add:hover{background:#f0f2f1}
+  .slot .edit{margin-left:6px;color:var(--mute);cursor:pointer;border:none;background:none;padding:0;font-size:11px}
+  .nos{color:var(--mute);font-style:italic}
+  .feat.noscreen{background:#fafaf9}
+
+  .gap{height:34px;width:2px;background:var(--line)}
+  .notes{max-width:900px;margin:0 auto;padding:0 24px 40px;color:var(--mute);font-size:12.5px}
+  .notes li{margin:3px 0}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <h1>Portal turystyczny (Podhale): mapa funkcjonalności</h1>
+  <div class="meta">
+    <span><span class="tag d">D</span> dokument klienta</span>
+    <span><span class="tag u">U</span> ustalenie z klientem</span>
+    <span><span class="tag p">P</span> moja propozycja</span>
+    <span>Ekrany z prototypem: <span class="count" id="count"></span></span>
+    <button id="export">Kopiuj linki (JSON)</button>
+  </div>
+</div>
+
+<div class="map"><div class="tree" id="tree"></div></div>
+
+<ul class="notes">
+  <li>Linki do prototypu: kliknij „+ prototyp" przy funkcjonalności i wklej adres. Zapisują się w przeglądarce. Przycisk „Kopiuj linki" daje JSON, który wklejasz w pole <code>proto</code> w danych poniżej (wtedy zostają na stałe w pliku).</li>
+  <li>Release 1 zakłada koszyk bez płatności online: rezerwacja jest zgłoszeniem, płaci się u obiektu lub dostawcy. Do potwierdzenia z klientem.</li>
+  <li>Sam projekt UX/UI (strona główna, katalogi, podstrony, wyszukiwarka, panel, RWD) to prototyp. Dlatego nie ma osobnego epiku: ekrany podpina się pod funkcjonalności.</li>
+</ul>
+
+<script>
+/* ================= DANE =================
+   t: źródło (d = dokument, u = ustalenie z klientem, p = propozycja)
+   proto: stały link do ekranu prototypu (opcjonalnie)
+   screen:false = funkcjonalność bez ekranu (niefunkcjonalna)  */
+const DATA = [
+ { id:"R1", name:"Release 1", sub:"must have: katalog + wspólny koszyk", cls:"r1", epics:[
+  { id:"E1", name:"Katalog noclegów", feats:[
+    {id:"E1.1", n:"Lista obiektów i filtry", t:"d"},
+    {id:"E1.2", n:"Podstrona obiektu: opis, galeria, udogodnienia, kontakt, lokalizacja", t:"d"},
+    {id:"E1.3", n:"Wyszukiwarka z dostępnością terminów i cenami", t:"u"},
+  ]},
+  { id:"E2", name:"Integracja Channex.io", feats:[
+    {id:"E2.1", n:"Podłączenie obiektu: mapowanie property, pokoi i planów cenowych", t:"p"},
+    {id:"E2.2", n:"Synchronizacja dostępności i cen", t:"u"},
+    {id:"E2.3", n:"Utworzenie rezerwacji w Channex z portalu", t:"u"},
+  ]},
+  { id:"E3", name:"Atrakcje i mapa", feats:[
+    {id:"E3.1", n:"Katalog atrakcji, kategorie i filtry", t:"d"},
+    {id:"E3.2", n:"Mapa interaktywna", t:"d"},
+    {id:"E3.3", n:"Podstrona atrakcji", t:"d"},
+    {id:"E3.4", n:"Oferta atrakcji: termin, cena, limit miejsc", t:"u"},
+    {id:"E3.5", n:"Rezerwacja atrakcji online", t:"d"},
+  ]},
+  { id:"E4", name:"Wspólny koszyk i zamówienie", feats:[
+    {id:"E4.1", n:"Koszyk: nocleg z Channex + atrakcje z portalu", t:"u"},
+    {id:"E4.2", n:"Dane klienta i potwierdzenie (bez płatności online)", t:"p"},
+    {id:"E4.3", n:"Powiadomienia e-mail do klienta i obiektu", t:"p"},
+    {id:"E4.4", n:"Obsługa częściowego niepowodzenia (nocleg tak, atrakcja nie)", t:"p"},
+  ]},
+  { id:"E5", name:"Konta przedsiębiorców", feats:[
+    {id:"E5.1", n:"Rejestracja obiektu i zatwierdzenie przez administratora", t:"d"},
+    {id:"E5.2", n:"Panel: profil obiektu", t:"d"},
+    {id:"E5.3", n:"Panel: oferty atrakcji i kalendarz", t:"p"},
+    {id:"E5.4", n:"Panel: lista rezerwacji", t:"p"},
+  ]},
+  { id:"E6", name:"Panel administratora", feats:[
+    {id:"E6.1", n:"Akceptacja kont i obiektów", t:"d"},
+    {id:"E6.2", n:"Oferty noclegów i atrakcji, kategorie, lokalizacje", t:"d"},
+    {id:"E6.3", n:"Treści portalu", t:"d"},
+    {id:"E6.4", n:"Kontrola publikowanych ofert", t:"d"},
+  ]},
+  { id:"E7", name:"Fundamenty (bez ekranów)", feats:[
+    {id:"E7.1", n:"Bezpieczeństwo danych, RODO", t:"d", screen:false},
+    {id:"E7.2", n:"SEO techniczne", t:"d", screen:false},
+    {id:"E7.3", n:"Hosting, backupy, monitoring", t:"d", screen:false},
+    {id:"E7.4", n:"Wsparcie po wdrożeniu (w tym weekendy)", t:"d", screen:false},
+  ]},
+ ]},
+ { id:"R2", name:"Release 2", sub:"nice to have: pieniądze i narzędzia obiektów", cls:"r2", epics:[
+  { id:"E8", name:"Płatności i rozliczenia", feats:[
+    {id:"E8.1", n:"Płatność online w koszyku", t:"d"},
+    {id:"E8.2", n:"Split payment przez operatora marketplace", t:"d"},
+    {id:"E8.3", n:"Prowizje i rozliczenia automatyczne", t:"d"},
+    {id:"E8.4", n:"Abonamenty obiektów", t:"d"},
+    {id:"E8.5", n:"Raporty VAT i rozliczeń podatkowych", t:"d"},
+  ]},
+  { id:"E9", name:"Narzędzia obiektu", feats:[
+    {id:"E9.1", n:"Widget rezerwacji na stronę obiektu", t:"d"},
+    {id:"E9.2", n:"Oferty specjalne", t:"d"},
+    {id:"E9.3", n:"Obiekty bez PMS: sposób podłączenia", t:"p"},
+  ]},
+  { id:"E10", name:"Wydarzenia i usługi", feats:[
+    {id:"E10.1", n:"Kalendarz wydarzeń z wyszukiwarką po dacie i miejscowości", t:"d"},
+    {id:"E10.2", n:"Transfery lotnisko – obiekt", t:"d"},
+    {id:"E10.3", n:"Ski passy", t:"d"},
+    {id:"E10.4", n:"Zewnętrzni dostawcy atrakcji (Bokun, Regiondo)", t:"p"},
+  ]},
+ ]},
+ { id:"R3", name:"Release 3", sub:"rozwój: lojalność i baza regionu", cls:"r3", epics:[
+  { id:"E11", name:"Program lojalnościowy", feats:[
+    {id:"E11.1", n:"Kody QR po geolokalizacji (obiekty, atrakcje, szlaki)", t:"d"},
+    {id:"E11.2", n:"Rabaty na noclegi i atrakcje, darmowe pobyty", t:"d"},
+    {id:"E11.3", n:"Konto użytkownika: turysta i mieszkaniec", t:"p"},
+  ]},
+  { id:"E12", name:"Baza turystyczna", feats:[
+    {id:"E12.1", n:"Planer wycieczki", t:"d"},
+    {id:"E12.2", n:"Szlaki", t:"d"},
+    {id:"E12.3", n:"Stoki, szkoły narciarskie, wypożyczalnie", t:"d"},
+    {id:"E12.4", n:"Restauracje i kawiarnie", t:"d"},
+    {id:"E12.5", n:"Muzea, zabytki, muzyka na żywo, rozrywka", t:"d"},
+    {id:"E12.6", n:"Taxi i rozkłady jazdy", t:"d"},
+    {id:"E12.7", n:"Ciekawostki regionu", t:"d"},
+  ]},
+ ]},
+];
+
+/* ============== RENDER ============== */
+const KEY="portal-turystyczny-proto";
+let saved={}; try{saved=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const link=f=>saved[f.id]||f.proto||"";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function render(){
+  let total=0, done=0;
+  const html=['<div class="root">Portal turystyczny</div>'];
+  DATA.forEach((r,i)=>{
+    html.push('<div class="trunk"></div>');
+    let h=`<div class="release ${r.cls}"><div class="rhead">${esc(r.name)}<small>${esc(r.sub)}</small></div><div class="epics">`;
+    r.epics.forEach(e=>{
+      h+=`<div class="epic"><div class="ehead"><span class="id">${e.id}</span>${esc(e.name)}</div><ul class="feats">`;
+      e.feats.forEach(f=>{
+        const ns=f.screen===false, l=link(f);
+        if(!ns){total++; if(l)done++;}
+        let slot;
+        if(ns) slot='<span class="nos">bez ekranu</span>';
+        else if(l) slot=`<a href="${esc(l)}" target="_blank" rel="noopener">Prototyp ↗</a><button class="edit" data-id="${f.id}" title="zmień link">edytuj</button>`;
+        else slot=`<button class="add" data-id="${f.id}">+ prototyp</button>`;
+        h+=`<li class="feat${ns?' noscreen':''}"><div class="ft"><span class="fname">${esc(f.n)} <span class="tag ${f.t}">${f.t.toUpperCase()}</span></span><span class="fid">${f.id}</span></div><div class="slot">${slot}</div></li>`;
+      });
+      h+='</ul></div>';
+    });
+    h+='</div></div>';
+    html.push(h);
+    if(i<DATA.length-1) html.push('<div class="gap"></div>');
+  });
+  document.getElementById("tree").innerHTML=html.join("");
+  document.getElementById("count").textContent=done+" / "+total;
+}
+document.addEventListener("click",ev=>{
+  const b=ev.target.closest("button[data-id]"); if(!b) return;
+  const id=b.dataset.id, cur=saved[id]||"";
+  const v=prompt("Link do ekranu prototypu dla "+id+" (puste = usuń):",cur);
+  if(v===null) return;
+  const u=v.trim();
+  if(u && !/^https?:\/\//i.test(u)){alert("Link musi zaczynać się od http:// lub https://");return;}
+  if(u) saved[id]=u; else delete saved[id];
+  localStorage.setItem(KEY,JSON.stringify(saved));
+  render();
+});
+document.getElementById("export").onclick=()=>{
+  const out={}; DATA.forEach(r=>r.epics.forEach(e=>e.feats.forEach(f=>{const l=link(f); if(l) out[f.id]=l;})));
+  const txt=JSON.stringify(out,null,2);
+  (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>alert("Skopiowano "+Object.keys(out).length+" linków"),()=>prompt("Skopiuj:",txt));
+};
+render();
+</script>
+</body>
+</html>
